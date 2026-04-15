@@ -1,15 +1,125 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User Cards</title>
-    <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unique User Cards</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(120deg, #e0f7fa, #f4f6f9);
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+      color: #2c3e50;
+    }
+
+    .search-box {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .search-box input {
+      padding: 10px;
+      width: 300px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 12px;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    .card h2 {
+      margin: 0 0 10px 0;
+      font-size: 22px;
+    }
+
+    .card p {
+      margin: 6px 0;
+    }
+  </style>
 </head>
 <body>
-    <h1>User Cards</h1>
-    <div id="userContainer" class="container"></div>
+  <h1>Unique User Cards</h1>
+  
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="Search user by name...">
+  </div>
+  
+  <div id="userContainer" class="container"></div>
 
-    <script src="app.js"></script>
+  <script>
+    const container = document.getElementById("userContainer");
+    const searchInput = document.getElementById("searchInput");
+
+    // API URL
+    const apiUrl = "https://jsonplaceholder.typicode.com/users";
+
+    // Random color generator
+    const getRandomColor = () => {
+      const colors = ["#3498db", "#e67e22", "#9b59b6", "#1abc9c", "#e74c3c", "#2ecc71", "#f39c12"];
+      return colors[Math.floor(Math.random() * colors.length)];
+    };
+
+    // Render function
+    const renderData = (apiData) => {
+      container.innerHTML = apiData.map((item) => {
+        const cardColor = getRandomColor();
+        return `
+          <div class="card" style="background:${cardColor}">
+              <h2>${item.name}</h2>
+              <p><strong>Email:</strong> ${item.email}</p>
+              <p><strong>Phone:</strong> ${item.phone}</p>
+              <p><strong>City:</strong> ${item.address.city}</p>
+          </div>
+        `;
+      }).join("");
+    };
+
+    // API Call
+    const apiCall = () => {
+      fetch(apiUrl)
+        .then((res) => res.json())
+        .then((actualData) => {
+          renderData(actualData);
+
+          // Search functionality
+          searchInput.addEventListener("input", (e) => {
+            const value = e.target.value.toLowerCase();
+            const filtered = actualData.filter(user => 
+              user.name.toLowerCase().includes(value)
+            );
+            renderData(filtered);
+          });
+        })
+        .catch((err) => console.log("API Error:", err));
+    };
+
+    apiCall();
+  </script>
 </body>
 </html>
